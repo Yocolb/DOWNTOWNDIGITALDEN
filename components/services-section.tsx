@@ -1,5 +1,4 @@
 import AnimateOnScroll from "@/components/animate-on-scroll"
-import { Card, CardContent } from "@/components/ui/card"
 import { Globe, Workflow, Bot, Palette } from "lucide-react"
 
 const services = [
@@ -31,32 +30,30 @@ const services = [
 
 export default function ServicesSection() {
   return (
-    <section id="services" className="py-20 bg-black/95">
+    <section id="services" className="relative py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <AnimateOnScroll>
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 text-center">
+          <h2 className="mb-3 text-center text-3xl font-bold md:text-4xl">
             Our <span className="text-primary glow-text">Services</span>
           </h2>
         </AnimateOnScroll>
 
         <AnimateOnScroll delay={100}>
-          <p className="text-xl text-gray-400 text-center mb-12 max-w-2xl mx-auto">
+          <p className="mx-auto mb-14 max-w-2xl text-center text-xl text-gray-400">
             We offer a range of digital services to help your business thrive in the digital landscape.
           </p>
         </AnimateOnScroll>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {services.map((service, index) => (
             <AnimateOnScroll key={service.id} delay={index * 100}>
-              <Card className="bg-card border-border hover:border-primary transition-all duration-300 h-full">
-                <CardContent className="p-6 flex flex-col items-center text-center">
-                  <div className="p-4 rounded-full bg-primary/10 mb-4">
-                    <service.icon size={32} className="text-primary" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-2">{service.title}</h3>
-                  <p className="text-gray-400">{service.description}</p>
-                </CardContent>
-              </Card>
+              <div className="card-hover group h-full rounded-xl border border-border bg-card p-6 text-center">
+                <div className="mx-auto mb-5 w-fit rounded-2xl bg-primary/10 p-4 transition-colors group-hover:bg-primary/20">
+                  <service.icon size={32} className="text-primary" />
+                </div>
+                <h3 className="mb-2 text-xl font-bold">{service.title}</h3>
+                <p className="text-gray-400">{service.description}</p>
+              </div>
             </AnimateOnScroll>
           ))}
         </div>

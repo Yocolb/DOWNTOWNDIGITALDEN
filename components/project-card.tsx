@@ -40,7 +40,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <Card
-      className="overflow-hidden bg-card border-border hover:border-primary transition-all duration-300 h-full cursor-pointer group"
+      className="card-hover group h-full cursor-pointer overflow-hidden border-border bg-card"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={handleCardClick}

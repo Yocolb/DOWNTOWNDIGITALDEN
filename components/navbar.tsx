@@ -2,68 +2,93 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Menu, X } from "lucide-react"
 
 const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "Work", href: "#portfolio" },
-  { name: "Services", href: "#services" },
-  { name: "About", href: "#about" },
-  { name: "Contact", href: "#contact" },
+  { name: "Home", href: "#home", id: "home" },
+  { name: "Work", href: "#portfolio", id: "portfolio" },
+  { name: "Services", href: "#services", id: "services" },
+  { name: "Membership", href: "#pricing", id: "pricing" },
+  { name: "About", href: "#about", id: "about" },
+  { name: "Contact", href: "#contact", id: "contact" },
 ]
 
 export default function Navbar() {
+  const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState("home")
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setScrolled(true)
-      } else {
-        setScrolled(false)
+      setScrolled(window.scrollY > 50)
+
+      // Highlight the section currently in view.
+      const offset = window.scrollY + 120
+      let current = "home"
+      for (const link of navLinks) {
+        const el = document.getElementById(link.id)
+        if (el && el.offsetTop <= offset) current = link.id
       }
+      setActive(current)
     }
 
-    window.addEventListener("scroll", handleScroll)
-    return () => {
-      window.removeEventListener("scroll", handleScroll)
-    }
+    handleScroll()
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => window.removeEventListener("scroll", handleScroll)
   }, [])
+
+  // Hide the marketing navbar on auth / member / admin routes.
+  const hiddenPrefixes = ["/login", "/signup", "/admin", "/dashboard"]
+  if (hiddenPrefixes.some((p) => pathname?.startsWith(p))) {
+    return null
+  }
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-black/80 backdrop-blur-md border-b border-white/10" : "bg-transparent"
+      className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${
+        scrolled ? "border-b border-white/10 bg-black/70 backdrop-blur-md" : "bg-transparent"
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex-shrink-0">
-            <Link href="#home" className="text-xl font-bold text-white">
-              <span className="text-primary glow-text">Downtown</span> Digital Den
-            </Link>
-          </div>
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-center space-x-4">
+        <div className="flex h-16 items-center justify-between">
+          <Link href="#home" className="flex-shrink-0 text-xl font-bold text-white">
+            <span className="text-primary glow-text">Downtown</span> Digital Den
+          </Link>
+
+          <nav className="hidden md:block">
+            <div className="ml-10 flex items-center space-x-1">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className="text-white hover:text-primary transition-colors duration-300"
+                  className={`relative rounded-md px-3 py-2 text-sm transition-colors duration-300 ${
+                    active === link.id ? "text-primary" : "text-gray-300 hover:text-white"
+                  }`}
                 >
                   {link.name}
+                  {active === link.id && (
+                    <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-primary" />
+                  )}
                 </Link>
               ))}
-              <Button
-                variant="outline"
-                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+              <Link
+                href="/login"
+                className="ml-2 rounded-md px-3 py-2 text-sm text-gray-300 transition-colors hover:text-white"
               >
-                Book a Free Call
+                Sign In
+              </Link>
+              <Button
+                asChild
+                className="bg-primary text-primary-foreground hover:bg-primary/80"
+              >
+                <Link href="/signup">Join Free</Link>
               </Button>
             </div>
-          </div>
+          </nav>
+
           <div className="md:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
@@ -78,24 +103,32 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {isOpen && (
-        <div className="md:hidden bg-black/95 backdrop-blur-md">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+        <div className="border-b border-white/10 bg-black/95 backdrop-blur-md md:hidden">
+          <div className="space-y-1 px-2 pb-3 pt-2 sm:px-3">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className="block px-3 py-2 text-white hover:text-primary transition-colors duration-300"
+                className={`block rounded-md px-3 py-2 transition-colors duration-300 ${
+                  active === link.id ? "text-primary" : "text-gray-300 hover:text-white"
+                }`}
                 onClick={() => setIsOpen(false)}
               >
                 {link.name}
               </Link>
             ))}
-            <div className="px-3 py-2">
-              <Button
-                variant="outline"
-                className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+            <div className="space-y-2 px-3 py-2">
+              <Link
+                href="/login"
+                onClick={() => setIsOpen(false)}
+                className="block rounded-md py-2 text-center text-gray-300 hover:text-white"
               >
-                Book a Free Call
+                Sign In
+              </Link>
+              <Button asChild className="w-full bg-primary text-primary-foreground hover:bg-primary/80">
+                <Link href="/signup" onClick={() => setIsOpen(false)}>
+                  Join Free
+                </Link>
               </Button>
             </div>
           </div>

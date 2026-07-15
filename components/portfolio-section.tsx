@@ -30,22 +30,22 @@ const projects = [
 
 export default function PortfolioSection() {
   return (
-    <section id="portfolio" className="py-20 bg-black">
+    <section id="portfolio" className="relative py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <AnimateOnScroll>
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 text-center">
+          <h2 className="mb-3 text-center text-3xl font-bold md:text-4xl">
             Our <span className="text-primary glow-text">Work</span>
           </h2>
         </AnimateOnScroll>
 
         <AnimateOnScroll delay={100}>
-          <p className="text-xl text-gray-400 text-center mb-12 max-w-2xl mx-auto">
+          <p className="mx-auto mb-14 max-w-2xl text-center text-xl text-gray-400">
             Check out some of our recent projects that showcase our expertise and creativity. Click on any project to
             visit the live website.
           </p>
         </AnimateOnScroll>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, index) => (
             <AnimateOnScroll key={project.id} delay={index * 100}>
               <ProjectCard project={project} />

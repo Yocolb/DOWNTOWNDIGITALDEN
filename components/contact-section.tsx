@@ -11,16 +11,16 @@ export default function ContactSection() {
   const [state, formAction, isPending] = useActionState(sendContactEmail, null)
 
   return (
-    <section id="contact" className="py-20 bg-black/95">
+    <section id="contact" className="relative py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <AnimateOnScroll>
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 text-center">
+          <h2 className="mb-3 text-center text-3xl font-bold md:text-4xl">
             Get in <span className="text-primary glow-text">Touch</span>
           </h2>
         </AnimateOnScroll>
 
         <AnimateOnScroll delay={100}>
-          <p className="text-xl text-gray-400 text-center mb-12 max-w-2xl mx-auto">
+          <p className="mx-auto mb-14 max-w-2xl text-center text-xl text-gray-400">
             Ready to start your next digital project? Reach out to us and let's discuss how we can help.
           </p>
         </AnimateOnScroll>
@@ -58,7 +58,7 @@ export default function ContactSection() {
           </AnimateOnScroll>
 
           <AnimateOnScroll delay={200}>
-            <form action={formAction} className="space-y-6">
+            <form action={formAction} className="space-y-6 rounded-2xl border border-border bg-card/60 p-6 sm:p-8">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium mb-2">
                   Name

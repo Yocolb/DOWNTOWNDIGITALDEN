@@ -2,12 +2,19 @@
 
 import { Resend } from "resend"
 
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 export async function sendContactEmail(formData: FormData) {
   const name = formData.get("name") as string
   const email = formData.get("email") as string
   const message = formData.get("message") as string
+
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    console.error("RESEND_API_KEY is not set — cannot send contact email.")
+    return { success: false, error: "Email is not configured yet. Please email us directly." }
+  }
+
+  // Create the client lazily so a missing key never crashes the page at import time.
+  const resend = new Resend(apiKey)
 
   try {
     const { data, error } = await resend.emails.send({
