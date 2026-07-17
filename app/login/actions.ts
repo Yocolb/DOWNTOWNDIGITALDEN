@@ -25,5 +25,5 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
     return { error: "Invalid email or password." }
   }
 
-  redirect("/dashboard")
+  redirect("/app")
 }

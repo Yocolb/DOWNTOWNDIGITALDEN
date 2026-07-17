@@ -84,3 +84,117 @@ create trigger profiles_touch_updated_at
 insert into public.profiles (id, email)
 select id, email from auth.users
 on conflict (id) do nothing;
+
+-- ============================================================================
+-- 6) Leads: contact-form submissions.
+-- Inserts and reads happen server-side via the service-role client, so RLS is
+-- enabled with no public policies (deny-all to anon/authenticated).
+-- ============================================================================
+create table if not exists public.leads (
+  id          uuid primary key default gen_random_uuid(),
+  name        text,
+  email       text not null,
+  message     text,
+  source      text not null default 'contact_form',
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists leads_created_at_idx on public.leads (created_at desc);
+
+alter table public.leads enable row level security;
+-- No policies on purpose: only the service role (server actions / admin) can
+-- read or write this table.
+
+-- ============================================================================
+-- 7) Business dashboard (/app) — team CRM tables.
+-- V1 UI currently reads sample data; these tables are the target schema to
+-- wire in. Team model: authenticated internal users share one workspace.
+-- Add a role to profiles for team permissions.
+-- ============================================================================
+alter table public.profiles add column if not exists role text not null default 'member';
+-- roles: 'admin' | 'member'  (owner sets admins manually)
+
+create table if not exists public.contacts (
+  id           uuid primary key default gen_random_uuid(),
+  name         text not null,
+  email        text,
+  phone        text,
+  company      text,
+  tags         text[] default '{}',
+  stage        text default 'New',
+  owner_id     uuid references auth.users (id),
+  created_at   timestamptz not null default now(),
+  last_activity timestamptz not null default now()
+);
+
+create table if not exists public.pipeline_stages (
+  id     text primary key,
+  name   text not null,
+  sort   int not null default 0
+);
+
+create table if not exists public.opportunities (
+  id         uuid primary key default gen_random_uuid(),
+  title      text not null,
+  contact_id uuid references public.contacts (id) on delete set null,
+  value      numeric not null default 0,
+  stage_id   text references public.pipeline_stages (id),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.conversations (
+  id          uuid primary key default gen_random_uuid(),
+  contact_id  uuid references public.contacts (id) on delete cascade,
+  channel     text not null default 'web',   -- email | sms | web
+  unread      boolean not null default true,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists public.messages (
+  id              uuid primary key default gen_random_uuid(),
+  conversation_id uuid references public.conversations (id) on delete cascade,
+  direction       text not null,             -- inbound | outbound
+  body            text not null,
+  created_at      timestamptz not null default now()
+);
+
+create table if not exists public.appointments (
+  id         uuid primary key default gen_random_uuid(),
+  title      text not null,
+  contact_id uuid references public.contacts (id) on delete set null,
+  starts_at  timestamptz not null,
+  duration   int not null default 30,
+  status     text not null default 'pending', -- pending | confirmed | completed
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.reviews (
+  id         uuid primary key default gen_random_uuid(),
+  author     text not null,
+  rating     int not null,
+  body       text,
+  source     text,                            -- Google | Facebook | ...
+  sentiment  text,                            -- positive | neutral | negative
+  created_at timestamptz not null default now()
+);
+
+-- RLS: internal team app — any authenticated user in the workspace can access.
+-- (Tighten per-role later; multi-tenant would scope by a workspace_id.)
+alter table public.contacts        enable row level security;
+alter table public.pipeline_stages enable row level security;
+alter table public.opportunities   enable row level security;
+alter table public.conversations   enable row level security;
+alter table public.messages        enable row level security;
+alter table public.appointments    enable row level security;
+alter table public.reviews         enable row level security;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['contacts','pipeline_stages','opportunities','conversations','messages','appointments','reviews']
+  loop
+    execute format('drop policy if exists "Authenticated team access" on public.%I;', t);
+    execute format('create policy "Authenticated team access" on public.%I for all using (auth.role() = ''authenticated'') with check (auth.role() = ''authenticated'');', t);
+  end loop;
+end $$;

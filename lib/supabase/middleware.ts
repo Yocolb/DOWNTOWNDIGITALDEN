@@ -12,7 +12,7 @@ export async function updateSession(request: NextRequest) {
   // Supabase not configured yet: keep the public site working, but don't
   // let the (non-functional) authenticated areas render — send them to /login.
   if (!isSupabaseConfigured) {
-    if (pathname.startsWith("/admin") || pathname.startsWith("/dashboard")) {
+    if (pathname.startsWith("/admin") || pathname.startsWith("/dashboard") || pathname.startsWith("/app")) {
       const url = request.nextUrl.clone()
       url.pathname = "/login"
       return NextResponse.redirect(url)
@@ -54,7 +54,10 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Any authenticated area requires a signed-in user.
-  if (!user && (pathname.startsWith("/admin") || pathname.startsWith("/dashboard"))) {
+  if (
+    !user &&
+    (pathname.startsWith("/admin") || pathname.startsWith("/dashboard") || pathname.startsWith("/app"))
+  ) {
     return redirectTo("/login")
   }
 
@@ -72,7 +75,7 @@ export async function updateSession(request: NextRequest) {
 
   // Signed-in users shouldn't sit on the auth pages.
   if (user && (pathname === "/login" || pathname === "/signup")) {
-    return redirectTo("/dashboard")
+    return redirectTo("/app")
   }
 
   return supabaseResponse

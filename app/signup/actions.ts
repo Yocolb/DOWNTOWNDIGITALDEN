@@ -40,5 +40,5 @@ export async function signup(_prevState: SignupState, formData: FormData): Promi
     return { success: "Check your email to confirm your account, then sign in." }
   }
 
-  redirect("/dashboard")
+  redirect("/app")
 }

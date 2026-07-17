@@ -1,19 +1,37 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Space_Grotesk } from "next/font/google"
+import { Space_Grotesk, Inter } from "next/font/google"
 import "./globals.css"
-import Navbar from "@/components/navbar"
 import { ThemeProvider } from "@/components/theme-provider"
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
+  display: "swap",
+})
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
 })
 
 export const metadata: Metadata = {
-  title: "Downtown Digital Den",
-  description: "We build websites, automations, and AI agents",
-    generator: 'v0.app'
+  metadataBase: new URL("https://downtowndigitalden.com"),
+  title: {
+    default: "Downtown Digital Den — Run your business. We'll handle the rest.",
+    template: "%s | Downtown Digital Den",
+  },
+  description:
+    "One digital operations partner for small businesses — websites, marketing, AI, automation, IT, branding, CRM, and business systems under one roof.",
+  openGraph: {
+    title: "Downtown Digital Den — Run your business. We'll handle the rest.",
+    description:
+      "One partner for websites, marketing, AI, automation, IT, branding, CRM, and business systems.",
+    url: "https://downtowndigitalden.com",
+    siteName: "Downtown Digital Den",
+    type: "website",
+  },
 }
 
 export default function RootLayout({
@@ -22,10 +40,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      <body className={`${spaceGrotesk.variable} font-sans bg-black text-white`}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
-          <Navbar />
+    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable} scroll-smooth`} suppressHydrationWarning>
+      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>
       </body>

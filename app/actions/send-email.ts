@@ -1,43 +1,69 @@
 "use server"
 
 import { Resend } from "resend"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export async function sendContactEmail(formData: FormData) {
-  const name = formData.get("name") as string
-  const email = formData.get("email") as string
-  const message = formData.get("message") as string
+  const name = String(formData.get("name") ?? "").trim()
+  const email = String(formData.get("email") ?? "").trim()
+  const message = String(formData.get("message") ?? "").trim()
 
-  const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey) {
-    console.error("RESEND_API_KEY is not set — cannot send contact email.")
-    return { success: false, error: "Email is not configured yet. Please email us directly." }
+  if (!email || !message) {
+    return { success: false, error: "Please fill in your email and a message." }
   }
 
-  // Create the client lazily so a missing key never crashes the page at import time.
-  const resend = new Resend(apiKey)
+  let savedToDb = false
+  let emailed = false
 
-  try {
-    const { data, error } = await resend.emails.send({
-      from: "contact@downtowndigitalden.com", // You'll need to verify this domain
-      to: ["downtowndigitalden@gmail.com"],
-      subject: `New Contact Form Submission from ${name}`,
-      html: `
-        <h2>New Contact Form Submission</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Message:</strong></p>
-        <p>${message.replace(/\n/g, "<br>")}</p>
-      `,
-    })
-
-    if (error) {
-      console.error("Email error:", error)
-      return { success: false, error: "Failed to send email" }
+  // 1) Save the lead to the database (best-effort; needs SUPABASE_SERVICE_ROLE_KEY).
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    try {
+      const admin = createAdminClient()
+      const { error } = await admin.from("leads").insert({ name, email, message, source: "contact_form" })
+      if (error) {
+        console.error("Lead insert error:", error)
+      } else {
+        savedToDb = true
+      }
+    } catch (err) {
+      console.error("Lead insert threw:", err)
     }
+  }
 
-    return { success: true, data }
-  } catch (error) {
-    console.error("Email error:", error)
-    return { success: false, error: "Failed to send email" }
+  // 2) Email a notification (best-effort; needs RESEND_API_KEY).
+  const apiKey = process.env.RESEND_API_KEY
+  if (apiKey) {
+    try {
+      const resend = new Resend(apiKey)
+      const { error } = await resend.emails.send({
+        from: "contact@downtowndigitalden.com", // must be a verified domain in Resend
+        to: ["downtowndigitalden@gmail.com"],
+        replyTo: email,
+        subject: `New lead from ${name || email}`,
+        html: `
+          <h2>New Contact Form Submission</h2>
+          <p><strong>Name:</strong> ${name || "—"}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Message:</strong></p>
+          <p>${message.replace(/\n/g, "<br>")}</p>
+        `,
+      })
+      if (error) {
+        console.error("Email error:", error)
+      } else {
+        emailed = true
+      }
+    } catch (err) {
+      console.error("Email threw:", err)
+    }
+  }
+
+  // Success if we captured the lead in at least one place.
+  if (savedToDb || emailed) {
+    return { success: true }
+  }
+  return {
+    success: false,
+    error: "We couldn't submit your message right now. Please email downtowndigitalden@gmail.com directly.",
   }
 }

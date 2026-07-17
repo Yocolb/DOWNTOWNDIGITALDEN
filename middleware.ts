@@ -12,5 +12,5 @@ export const config = {
    * never make a Supabase call — much faster, and no session refresh on
    * every image/page request.
    */
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/login", "/signup"],
+  matcher: ["/app/:path*", "/dashboard/:path*", "/admin/:path*", "/login", "/signup"],
 }

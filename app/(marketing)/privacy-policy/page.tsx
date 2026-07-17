@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
-import Footer from "@/components/footer"
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Downtown Digital Den",
@@ -13,28 +12,27 @@ const LAST_UPDATED = "July 13, 2026"
 
 export default function PrivacyPolicyPage() {
   return (
-    <>
-      <main className="relative min-h-screen bg-black pt-28 pb-20">
-        {/* Ambient glow */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-primary/10 to-transparent" />
+    <div className="relative py-16 md:py-24">
+      {/* Ambient glow */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-primary/5 to-transparent" />
 
-        <div className="container relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="mb-10 inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-primary"
-          >
-            <ArrowLeft size={16} />
-            Back to home
-          </Link>
+      <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ArrowLeft size={16} />
+          Back to home
+        </Link>
 
-          <header className="mb-12 border-b border-white/10 pb-8">
-            <h1 className="text-4xl font-bold md:text-5xl">
-              Privacy <span className="text-primary glow-text">Policy</span>
-            </h1>
-            <p className="mt-4 text-gray-400">Last updated: {LAST_UPDATED}</p>
-          </header>
+        <header className="mb-12 border-b border-border pb-8">
+          <h1 className="text-4xl font-bold md:text-5xl">
+            Privacy <span className="text-primary">Policy</span>
+          </h1>
+          <p className="mt-4 text-muted-foreground">Last updated: {LAST_UPDATED}</p>
+        </header>
 
-          <div className="legal-prose space-y-10 text-gray-300">
+        <div className="legal-prose space-y-10 text-muted-foreground">
             <section>
               <p>
                 Downtown Digital Den (&ldquo;<strong>Downtown Digital Den</strong>,&rdquo; &ldquo;<strong>we</strong>
@@ -301,10 +299,8 @@ export default function PrivacyPolicyPage() {
                 <a href="mailto:downtowndigitalden@gmail.com">downtowndigitalden@gmail.com</a>
               </p>
             </section>
-          </div>
         </div>
-      </main>
-      <Footer />
-    </>
+      </div>
+    </div>
   )
 }
